@@ -5,8 +5,8 @@ const crypto = require('node:crypto');
 const { json } = require('../lib/http');
 const { getCatalogGiftsById, saveOrder } = require('../lib/db');
 
-const DEFAULT_PIX_KEY = '11953396177';
-const DEFAULT_PIX_QR = '/assets/pix-qr-code.png';
+const DEFAULT_PIX_KEY = 'karennunesc@gmail.com';
+const DEFAULT_PIX_QR = '/assets/pix-qr-code-caixa.png';
 
 async function handler(event) {
   if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
