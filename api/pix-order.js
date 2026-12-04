@@ -13,6 +13,8 @@ async function handler(event) {
 
   try {
     const payload = JSON.parse(event.body || '{}');
+    const customerName = typeof payload.name === 'string' ? payload.name.trim().slice(0, 120) : '';
+    if (!customerName) return json(400, { error: 'Informe seu nome para continuar.' });
     const giftsById = await getCatalogGiftsById();
     // Só o id vem do cliente; nome e valor saem do catálogo.
     const items = (Array.isArray(payload.items) ? payload.items : [])
@@ -39,7 +41,7 @@ async function handler(event) {
       items,
       pix_payload: pixKey,
       pix_qr_code_image: pixQrCodeImage,
-      customer_name: String(payload.name || '').trim().slice(0, 120) || null,
+      customer_name: customerName,
       gift_message: String(payload.message || '').slice(0, 1000),
       created_at: new Date().toISOString()
     });

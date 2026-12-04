@@ -32,6 +32,8 @@ async function handler(event) {
 
   try {
     const payload = JSON.parse(event.body || '{}');
+    const customerName = typeof payload.name === 'string' ? payload.name.trim().slice(0, 120) : '';
+    if (!customerName) return json(400, { error: 'Informe seu nome para continuar.' });
     const items = normalizeItems(payload.items, await getCatalogGiftsById());
     if (!items.length) return json(400, { error: 'Carrinho vazio ou presentes inválidos.' });
 
@@ -40,7 +42,6 @@ async function handler(event) {
     const quote = await quoteInstallment(giftsCents, installments);
 
     const orderId = crypto.randomUUID();
-    const customerName = String(payload.name || '').trim().slice(0, 120);
     const giftMessage = String(payload.message || '').slice(0, 1000);
     const origin = siteUrl(event);
     const minutesToExpire = Math.min(1440, Math.max(10, Number(process.env.ASAAS_CHECKOUT_EXPIRATION_MINUTES || 30)));
@@ -55,7 +56,7 @@ async function handler(event) {
       installments,
       currency: 'brl',
       items,
-      customer_name: customerName || null,
+      customer_name: customerName,
       gift_message: giftMessage,
       created_at: new Date().toISOString()
     };
